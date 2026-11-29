@@ -1,24 +1,42 @@
-name: Supabase Keep-Alive (Solo)
+name: Supabase Keep-Alive (Multi)
 
 on:
   schedule:
-    - cron: '0 8 */3 * *'  # elke 3 dagen om 08:00 UTC
-  workflow_dispatch:         # ook handmatig uitvoerbaar via GitHub Actions
+    - cron: '17 6 * * *'   # elke dag om 06:17 UTC
+  workflow_dispatch:       # ook handmatig uitvoerbaar via GitHub Actions
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping solo database (qjlgbyzogovfxdkadvan)
+      - name: Ping Multi database (kqlpttcqepzyhzdkndxa)
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/wijnen?limit=1")
-          echo "HTTP status: $STATUS"
-          if [ "$STATUS" != "200" ]; then
-            echo "Ping mislukt met status $STATUS"
+          set +e
+          URL="${{ secrets.SUPABASE_URL }}"
+          KEY="${{ secrets.SUPABASE_ANON_KEY }}"
+
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "FOUT: secret SUPABASE_URL of SUPABASE_ANON_KEY ontbreekt in deze repo"
             exit 1
           fi
-          echo "Supabase solo wakker en bereikbaar ✓"
 
+          # 1) echte tabelquery (raakt de database)
+          S1=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 --retry 3 --retry-delay 5 \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            "$URL/rest/v1/wijnen?select=id&limit=1")
+          echo "REST wijnen: HTTP $S1"
+
+          # 2) auth health (raakt de auth-service)
+          S2=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 --retry 3 --retry-delay 5 \
+            -H "apikey: $KEY" "$URL/auth/v1/health")
+          echo "Auth health: HTTP $S2"
+
+          if [ "$S1" = "000" ]; then
+            echo "FOUT: host niet bereikbaar. Project is waarschijnlijk gepauzeerd: herstel het in het Supabase dashboard."
+            exit 1
+          fi
+          if [ "$S1" != "200" ]; then
+            echo "FOUT: ping mislukt met status $S1"
+            exit 1
+          fi
+          echo "Supabase Multi wakker en bereikbaar"
