@@ -1,4 +1,4 @@
-name: Supabase Keep-Alive (Multi)
+name: Supabase Keep-Alive (Solo)
 
 on:
   schedule:
@@ -9,7 +9,7 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Multi database (kqlpttcqepzyhzdkndxa)
+      - name: Ping Solo database (qjlgbyzogovfxdkadvan)
         run: |
           set +e
           URL="${{ secrets.SUPABASE_URL }}"
@@ -39,4 +39,4 @@ jobs:
             echo "FOUT: ping mislukt met status $S1"
             exit 1
           fi
-          echo "Supabase Multi wakker en bereikbaar"
+          echo "Supabase Solo wakker en bereikbaar"
