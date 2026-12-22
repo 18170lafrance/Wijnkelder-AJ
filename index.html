@@ -595,7 +595,7 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
         <p>Na het scannen controleert de app of de wijn al bestaat:</p>
         <div class="h-item"><span class="h-item-icon">⚠️</span><div><strong>Al in je kelder</strong> — dezelfde wijn staat al in de bibliotheek. Je kunt de bestaande kaart bekijken of toch toevoegen.</div></div>
         <div class="h-item"><span class="h-item-icon">ℹ️</span><div><strong>Vergelijkbare wijn</strong> — zelfde wijn maar ander oogstjaar. Handig om te zien of je een nieuwe jaargang toevoegt.</div></div>
-        <div class="h-item"><span class="h-item-icon">🗂</span><div><strong>Staat in je archief</strong> — de wijn is eerder verwijderd. Bij <strong>Toevoegen</strong> haalt de app hem automatisch terug uit het archief en vult de voorraad bij, zodat je geen dubbele kaart krijgt. Wil je bewust een nieuwe kaart, tik dan op <strong>"Toch als nieuwe wijn"</strong>.</div></div>
+        <div class="h-item"><span class="h-item-icon">🗂</span><div><strong>Staat in je archief</strong> — de wijn is eerder verwijderd. Bij <strong>Toevoegen</strong> haalt de app hem automatisch terug uit het archief en vult de voorraad bij, zodat je geen dubbele kaart krijgt. De bestaande kaart wordt dus hergebruikt: je beoordeling, notities en locaties blijven bewaard en lege velden worden aangevuld met de nieuwe scan. Heeft de gearchiveerde wijn een ander oogstjaar, dan vraagt de app of je hem toch wilt terughalen. Wil je bewust een nieuwe kaart, tik dan op <strong>"Toch als nieuwe wijn"</strong>.</div></div>
       </div>
 
       <div class="h-section">
@@ -1269,14 +1269,22 @@ async function deleteWinePermanent(id){
   }
 }
 
-// Wijn uit het archief halen omdat er (via scan of handmatig) weer flessen bij komen
-async function haalUitArchief(am,aantal,locatieId){
+// Wijn uit het archief halen omdat er (via scan of handmatig) weer flessen bij komen.
+// De bestaande kaart wordt hergebruikt; alleen LEGE velden worden aangevuld met de nieuwe gegevens.
+async function haalUitArchief(am,aantal,locatieId,nieuw){
   try{
     const bestaand=wijnLocaties[am.id]||[];
     const doelLoc=locatieId||(bestaand[0]?bestaand[0].locatie_id:null);
     if(doelLoc&&aantal>0) await sbUpsertWijnLocatie(am.id,doelLoc,aantal);
-    await sbPatch(am.id,{voorraad:aantal,gearchiveerd:false,gearchiveerd_op:null});
-    am.voorraad=aantal;am.gearchiveerd=false;am.gearchiveerd_op=null;
+    const patch={voorraad:aantal,gearchiveerd:false,gearchiveerd_op:null};
+    if(nieuw){
+      ['foto','prijs','druivenras','regio','notities','herkomst','drink_van','drink_tot','producent','jaar'].forEach(k=>{
+        const leeg=am[k]===null||am[k]===undefined||am[k]==='';
+        if(leeg&&nieuw[k]!==null&&nieuw[k]!==undefined&&nieuw[k]!=='') patch[k]=nieuw[k];
+      });
+    }
+    await sbPatch(am.id,patch);
+    Object.assign(am,patch);
     archief=archief.filter(x=>x.id!==am.id);
     wines.push(am);sorteerWijnen();
     if(doelLoc&&aantal>0){
@@ -2024,22 +2032,35 @@ function refreshSubviewIfOpen(){
 }
 
 /* ── DUPLICAAT DETECTIE ── */
+const MATCH_STOP=['chateau','domaine','de','du','la','le','les','des','the','vin','wine','cuvee','reserve','riserva','grand','cru','et','en','of','and'];
+function mNorm(s){return(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function mTokens(s){return mNorm(s).split(' ').filter(t=>t.length>=3&&!MATCH_STOP.includes(t));}
+function mCompact(s){return mNorm(s).replace(/ /g,'');}
+function naamGelijk(a,b){
+  const ca=mCompact(a),cb=mCompact(b);
+  if(!ca||!cb)return false;
+  if(ca===cb||ca.includes(cb)||cb.includes(ca))return true;
+  if(Math.min(ca.length,cb.length)>4&&levenshtein(ca,cb)<=Math.max(2,Math.floor(Math.min(ca.length,cb.length)*0.15)))return true;
+  const ta=mTokens(a),tb=mTokens(b);
+  if(!ta.length||!tb.length)return false;
+  const gedeeld=ta.filter(t=>tb.includes(t)).length;
+  return gedeeld>0&&gedeeld/Math.min(ta.length,tb.length)>=0.75;
+}
+function producentGelijk(a,b){
+  const ca=mCompact(a),cb=mCompact(b);
+  if(!ca||!cb)return true; // onbekend: geen reden om af te wijzen
+  if(ca.includes(cb)||cb.includes(ca))return true;
+  const ta=mTokens(a),tb=mTokens(b);
+  if(ta.some(t=>tb.includes(t)))return true;
+  return levenshtein(ca,cb)<=Math.max(2,Math.floor(Math.min(ca.length,cb.length)*0.2));
+}
+function jaarNum(j){const n=parseInt(j);return isNaN(n)?null:n;}
 function matchIn(lijst,scanned){
-  if(!lijst.length)return null;
-  const nrm=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const scannedNaam=nrm(scanned.naam);
-  const scannedProd=nrm(scanned.producent);
-  const scannedJaar=scanned.jaar;
-  const matches=lijst.filter(w=>{
-    const wNaam=nrm(w.naam);
-    const wProd=nrm(w.producent);
-    const naamMatch=wNaam.includes(scannedNaam)||scannedNaam.includes(wNaam)||(scannedNaam.length>4&&levenshtein(wNaam,scannedNaam)<3);
-    if(!naamMatch)return false;
-    if(scannedProd&&wProd&&!wProd.includes(scannedProd)&&!scannedProd.includes(wProd))return false;
-    return true;
-  });
+  if(!lijst.length||!scanned||!scanned.naam)return null;
+  const sj=jaarNum(scanned.jaar);
+  const matches=lijst.filter(w=>naamGelijk(w.naam,scanned.naam)&&producentGelijk(w.producent,scanned.producent));
   if(!matches.length)return null;
-  const exact=matches.find(w=>!scannedJaar||!w.jaar||w.jaar===scannedJaar);
+  const exact=matches.find(w=>{const wj=jaarNum(w.jaar);return sj===null||wj===null||wj===sj;});
   return{exact:exact||null,variant:exact?null:matches[0]};
 }
 
@@ -2065,12 +2086,6 @@ function checkDuplicate(scanned){
     return{type:'variant',archief:true,wine:arc.variant,msg:`Lijkt op gearchiveerde wijn ${fmt(arc.variant)} — ander jaar?`};
   }
   return null;
-}
-
-function findArchiefExact(payload){
-  if(!archiefBeschikbaar||!payload||!payload.naam)return null;
-  const m=matchIn(archief,payload);
-  return m&&m.exact?m.exact:null;
 }
 
 function levenshtein(a,b){
@@ -2565,6 +2580,7 @@ Gebruik null voor onbekende velden. Begin direct met {`;
     document.getElementById('fDrinkTot').value=wine.drink_tot||'';
     document.getElementById('fStock').value='1';
 
+    scanArchiefId=null;scanForceNew=false;
     const dupMsg=checkDuplicate(wine);
     if(dupMsg){
       showDuplicateWarning(dupMsg);
@@ -2668,15 +2684,24 @@ async function saveWine(){
     drink_tot:parseInt(document.getElementById('fDrinkTot').value)||null,
     foto:foto,
   };
-  // Archief-check: staat deze wijn al in het archief? Dan automatisch terughalen
-  if(archiefBeschikbaar&&!scanForceNew){
-    const am=scanArchiefId?archief.find(x=>x.id===scanArchiefId):findArchiefExact(payload);
-    if(am){
-      const auto=!!scanArchiefId||confirm('"'+am.naam+'" staat in je archief.\n\nOK = terughalen uit het archief en voorraad bijvullen\nAnnuleren = toevoegen als nieuwe wijn');
-      if(auto){
-        await haalUitArchief(am,payload.voorraad,document.getElementById('fLocatie').value||null);
-        return;
+  // Archief-check: staat deze wijn al in het archief? Dan de bestaande kaart hergebruiken
+  if(archiefBeschikbaar&&!scanForceNew&&archief.length){
+    const viaScan=scanImages.length>0;
+    let am=scanArchiefId?archief.find(x=>x.id===scanArchiefId):null;
+    let terughalen=!!am;
+    if(!am){
+      const m=matchIn(archief,payload);
+      if(m&&m.exact){
+        am=m.exact;
+        terughalen=viaScan||confirm('"'+am.naam+'"'+(am.jaar?' ('+am.jaar+')':'')+' staat in je archief.\n\nOK = terughalen uit het archief en voorraad bijvullen\nAnnuleren = toevoegen als nieuwe wijn');
+      }else if(m&&m.variant){
+        am=m.variant;
+        terughalen=confirm('Er staat een gearchiveerde wijn die erg lijkt op deze: "'+am.naam+'"'+(am.jaar?' ('+am.jaar+')':'')+'.\n\nOK = die wijn terughalen en gebruiken\nAnnuleren = toevoegen als nieuwe wijn');
       }
+    }
+    if(am&&terughalen){
+      await haalUitArchief(am,payload.voorraad,document.getElementById('fLocatie').value||null,payload);
+      return;
     }
   }
   try{
