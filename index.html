@@ -87,6 +87,15 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
 .btn-act.add{border-color:#2A6B47;color:#2A6B47;}
 .btn-act.drk{border-color:var(--claret);color:var(--claret);}
 .btn-act:disabled{opacity:.35;pointer-events:none;}
+.btn-act.arch{border-color:var(--border);color:var(--muted);padding:6px 9px;}
+.btn-act.rest{border-color:#2A6B47;color:#2A6B47;}
+.btn-act.perm{border-color:var(--danger);color:var(--danger);}
+.wc.gearch{cursor:default;border-style:dashed;}
+.b-arch{background:var(--warm);color:var(--muted);}
+.archief-notice{margin:10px 14px 0;padding:10px 12px;border-radius:8px;background:var(--warning-bg);border:1px solid var(--warning);color:var(--ink);font-size:12px;line-height:1.5;display:none;}
+.admin-table tr.at-arch td{opacity:.6;}
+.admin-table .at-btn.rest{color:#2A6B47;}
+.admin-table .at-btn.rest:hover{border-color:#2A6B47;background:#2A6B47;color:#fff;}
 .btn-del{padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:13px;color:var(--muted);}
 
 /* DETAIL PANEL (slide-up) */
@@ -404,6 +413,7 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
           <button class="chip" onclick="setFilter('drink:now',this)">🟢 Nu drinken</button>
           <button class="chip" onclick="setFilter('drink:soon',this)">🟡 Binnenkort</button>
           <button class="chip" onclick="setFilter('drink:wait',this)">🔵 Bewaren</button>
+          <button class="chip" id="chipArchief" style="display:none" onclick="setFilter('archief',this)">🗂 Archief</button>
         </div>
       </div>
       <div class="sort-bar">
@@ -538,7 +548,7 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
       <div class="handleiding-header">
         <div style="font-size:48px;margin-bottom:8px">🍷</div>
         <div class="handleiding-title">Wijnbieb</div>
-        <div class="handleiding-sub">Gebruikershandleiding · v2.09</div>
+        <div class="handleiding-sub">Gebruikershandleiding · v2.10</div>
       </div>
 
       <div class="h-section">
@@ -549,13 +559,13 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
       <div class="h-section">
         <div class="h-section-title">2. Navigatie</div>
         <p>De app heeft zeven tabbladen onderaan het scherm:</p>
-        <div class="h-item"><span class="h-item-icon">📚</span><div><strong>Bibliotheek</strong> — Je volledige wijncollectie met filters en sortering.</div></div>
+        <div class="h-item"><span class="h-item-icon">📚</span><div><strong>Bibliotheek</strong> — Je volledige wijncollectie met filters, zoeken en sortering. Via het filter 🗂 Archief open je het archief met verwijderde wijnen.</div></div>
         <div class="h-item"><span class="h-item-icon">📷</span><div><strong>Scan</strong> — Voeg een wijn toe via foto of handmatige invoer.</div></div>
-        <div class="h-item"><span class="h-item-icon">📦</span><div><strong>Voorraad</strong> — Statistieken: totalen per type, beoordeling en lage voorraad.</div></div>
+        <div class="h-item"><span class="h-item-icon">📦</span><div><strong>Voorraad</strong> — Statistieken: totalen per type, beoordeling, locatie en drinkvenster, plus lage voorraad. Gearchiveerde wijnen tellen niet mee.</div></div>
         <div class="h-item"><span class="h-item-icon">📍</span><div><strong>Locaties</strong> — Beheer opslaglocaties (kelder, rek, koelkast, etc.).</div></div>
-        <div class="h-item"><span class="h-item-icon">💾</span><div><strong>Back-up</strong> — Maak een back-up van je collectie of herstel vanuit een bestand.</div></div>
+        <div class="h-item"><span class="h-item-icon">💾</span><div><strong>Back-up</strong> — Maak een back-up van je collectie (inclusief archief) of herstel vanuit een bestand.</div></div>
         <div class="h-item"><span class="h-item-icon">📖</span><div><strong>Handleiding</strong> — Deze pagina met uitleg over de app.</div></div>
-        <div class="h-item"><span class="h-item-icon">⚙️</span><div><strong>Beheer</strong> — Databeheer: bekijk, bewerk en verwijder wijnen, pas voorraad aan.</div></div>
+        <div class="h-item"><span class="h-item-icon">⚙️</span><div><strong>Beheer</strong> — Databeheer: bekijk, bewerk en archiveer wijnen, beheer het archief (terugzetten of definitief verwijderen) en pas voorraad aan.</div></div>
       </div>
 
       <div class="h-section">
@@ -579,6 +589,13 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
         <div class="h-item"><span class="h-item-icon">🎁</span><div><strong>Cadeau</strong> — bijv. "Cadeau van Jan en Marie, verjaardag 2026"</div></div>
         <div class="h-item"><span class="h-item-icon">🛒</span><div><strong>Supermarkt / webshop</strong> — bijv. "Albert Heijn, aanbieding dec 2026"</div></div>
         <div class="h-tip">💡 De herkomst is optioneel. Als je het invult verschijnt het als groene badge op de wijnkaart en wordt het meegenomen bij het delen van wijninfo.</div>
+        <div class="h-subsection">Flesformaat</div>
+        <p>Kies bij het toevoegen (of later in het detailpaneel) het flesformaat: Piccolo (18,7 cl), Half (37,5 cl), Standaard (75 cl, de standaardkeuze), Magnum (1,5 L), Double Magnum / Jeroboam (3 L) of Rehoboam (4,5 L). Een afwijkend formaat verschijnt als badge op de wijnkaart.</p>
+        <div class="h-subsection">Dubbele wijnen herkennen</div>
+        <p>Na het scannen controleert de app of de wijn al bestaat:</p>
+        <div class="h-item"><span class="h-item-icon">⚠️</span><div><strong>Al in je kelder</strong> — dezelfde wijn staat al in de bibliotheek. Je kunt de bestaande kaart bekijken of toch toevoegen.</div></div>
+        <div class="h-item"><span class="h-item-icon">ℹ️</span><div><strong>Vergelijkbare wijn</strong> — zelfde wijn maar ander oogstjaar. Handig om te zien of je een nieuwe jaargang toevoegt.</div></div>
+        <div class="h-item"><span class="h-item-icon">🗂</span><div><strong>Staat in je archief</strong> — de wijn is eerder verwijderd. Bij <strong>Toevoegen</strong> haalt de app hem automatisch terug uit het archief en vult de voorraad bij, zodat je geen dubbele kaart krijgt. Wil je bewust een nieuwe kaart, tik dan op <strong>"Toch als nieuwe wijn"</strong>.</div></div>
       </div>
 
       <div class="h-section">
@@ -591,19 +608,46 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
         <div class="h-item"><span class="h-item-icon">0️⃣</span><div><strong>Niet op voorraad</strong> — wijnen die uitgeput zijn, handig voor herbestelling</div></div>
         <div class="h-item"><span class="h-item-icon">🟢</span><div><strong>Drinkvenster</strong> — Nu drinken, Binnenkort, Bewaren</div></div>
         <div class="h-item"><span class="h-item-icon">📍</span><div><strong>Locatie</strong> — filter op een specifieke opslaglocatie</div></div>
+        <div class="h-item"><span class="h-item-icon">🗂</span><div><strong>Archief</strong> — toont de verwijderde (gearchiveerde) wijnen, zie hoofdstuk 5</div></div>
         <p>Tik "✕ Wis" om het filter te resetten en alle wijnen te tonen.</p>
+        <div class="h-tip">💡 De optie "Alleen op voorraad" geldt niet bij het filter "Niet op voorraad" en niet in het archief. Anders zou je daar nooit wijnen zien.</div>
         <div class="h-subsection">Zoeken</div>
         <p>Gebruik het zoekveld om te zoeken op alle velden van de wijnkaart — ook op delen van woorden. Er wordt gezocht in: naam, producent, regio, druivenras, wijntype (bijv. "rood" of "wit"), jaar, herkomst, locatie en positie, proefnotities, flesformaat en beoordeling. De optie "Alleen op voorraad" is standaard aangevinkt — zo zoek je alleen in wijnen die je op voorraad hebt.</p>
         <div class="h-subsection">Sorteren en prijsfilter</div>
         <p>Gebruik het sorteermenu (Nieuwste, Naam, Prijs, Beoordeling). Vul optioneel een minimum- en maximumprijs in.</p>
         <div class="h-subsection">Titelbalk</div>
-        <p>De balk "Mijn Wijnen (12)" staat direct boven de wijnkaarten en blijft zichtbaar terwijl je scrolt. Het getal tussen haakjes toont hoeveel wijnen er op dit moment worden getoond — handig om te zien wat een filter oplevert.</p>
+        <p>De balk "Mijn Wijnen (12)" staat direct boven de wijnkaarten en blijft zichtbaar terwijl je scrolt. Het getal tussen haakjes toont hoeveel wijnen er op dit moment worden getoond — handig om te zien wat een filter oplevert. In het archief heet de balk "Archief".</p>
+        <div class="h-subsection">Voorraad aanpassen op de kaart</div>
+        <p>Elke wijnkaart heeft knoppen om snel de voorraad aan te passen:</p>
+        <div class="h-item"><span class="h-item-icon">➕</span><div><strong>+ Fles</strong> — voegt een fles toe.</div></div>
+        <div class="h-item"><span class="h-item-icon">🍷</span><div><strong>− Drinken</strong> — trekt een fles af (je hebt ervan genoten). De knop is uitgeschakeld als er geen flessen meer zijn.</div></div>
+        <div class="h-item"><span class="h-item-icon">🗑</span><div><strong>Prullenbak</strong> — links naast "+ Fles": verplaatst de wijn naar het archief (zie hoofdstuk 5).</div></div>
+        <div class="h-tip">💡 Ligt de wijn op meerdere locaties, dan vraagt de app eerst op welke locatie je een fles toevoegt of drinkt.</div>
         <div class="h-subsection">Wijndetails bewerken</div>
-        <p>Tik op een wijnkaart om het detailpaneel te openen. Hier kun je alle gegevens aanpassen, een beoordeling geven (1–5 sterren), notities toevoegen en de wijn delen of verwijderen. Sluit het paneel met de <strong>✕</strong>-knop rechtsboven.</p>
+        <p>Tik op een wijnkaart om het detailpaneel te openen. Hier kun je alle gegevens aanpassen (inclusief flesformaat, drinkvenster en herkomst), een beoordeling geven (1–5 sterren), notities toevoegen en de wijn delen of naar het archief verplaatsen. Sluit het paneel met de <strong>✕</strong>-knop rechtsboven.</p>
+        <div class="h-item"><span class="h-item-icon">📝</span><div><strong>Notities</strong> — Schrijf regels als "Aroma: …", "Smaak: …" of "Afdronk: …". Na het opslaan toont de app ze netjes per onderdeel; met "✏️ Bewerken" pas je de tekst weer aan. Op de wijnkaart zie je de eerste onderdelen.</div></div>
+        <div class="h-item"><span class="h-item-icon">📤</span><div><strong>Delen</strong> — Met de deelknop stuur je de wijninfo (naam, producent, jaar, locatie, beoordeling en notities) via je telefoon naar anderen, of kopieer je de tekst naar het klembord.</div></div>
+        <div class="h-item"><span class="h-item-icon">🗑</span><div><strong>Prullenbak</strong> — Verplaatst de wijn naar het archief. Hij is dus niet direct weg.</div></div>
       </div>
 
       <div class="h-section">
-        <div class="h-section-title">5. Locaties beheren</div>
+        <div class="h-section-title">5. Archief: wijnen verwijderen en terugzetten</div>
+        <p>Een wijn die je "verwijdert" gaat eerst naar het <strong>archief</strong>. De kaart blijft bewaard, maar verdwijnt uit de bibliotheek, de zoekresultaten en de statistieken. Zo kun je een vergissing altijd herstellen.</p>
+        <div class="h-subsection">Een wijn archiveren</div>
+        <div class="h-step"><span class="h-step-num">1</span>Tik op de <strong>🗑</strong>-knop links naast "+ Fles" op de wijnkaart (of op de 🗑 in het detailpaneel).</div>
+        <div class="h-step"><span class="h-step-num">2</span>Staan er nog flessen op voorraad? Dan krijg je een <strong>waarschuwing</strong> met het aantal flessen. Als je doorgaat, wordt de voorraad (ook op alle locaties) op 0 gezet.</div>
+        <div class="h-step"><span class="h-step-num">3</span>De wijn staat nu in het archief. Is de voorraad al 0, dan wordt de wijn zonder waarschuwing gearchiveerd.</div>
+        <div class="h-subsection">Het archief bekijken</div>
+        <p>Tik op "⚙️ Filter" en kies <strong>🗂 Archief</strong>. Je ziet de gearchiveerde wijnen met een stippellijn en het label "Archief". Zoeken, prijsfilter en sorteren werken ook in het archief. Kies "✕ Wis" om terug te gaan naar je bibliotheek. In de kop bovenaan zie je hoeveel wijnen er in het archief staan.</p>
+        <div class="h-subsection">Terugzetten of definitief verwijderen</div>
+        <div class="h-item"><span class="h-item-icon">↩</span><div><strong>Terugzetten</strong> — brengt de wijn terug in de bibliotheek. De voorraad is dan 0 (de wijn staat bij "Niet op voorraad"); vul zelf het aantal flessen weer aan met "+ Fles".</div></div>
+        <div class="h-item"><span class="h-item-icon">🗑</span><div><strong>Definitief</strong> — verwijdert de wijn voorgoed, na een extra bevestiging. Dit kan niet ongedaan worden gemaakt.</div></div>
+        <div class="h-tip">💡 Scan je een wijn die in het archief staat opnieuw? Dan haalt de app hem automatisch terug uit het archief en vult de voorraad bij (zie "Dubbele wijnen herkennen").</div>
+        <div class="h-tip">💡 Gearchiveerde wijnen zitten ook in je back-up en kunnen met het herstel worden teruggezet. Je kunt het archief ook beheren op het Beheer-tabblad.</div>
+      </div>
+
+      <div class="h-section">
+        <div class="h-section-title">6. Locaties beheren</div>
         <div class="h-subsection">Locatie aanmaken</div>
         <div class="h-step"><span class="h-step-num">1</span>Ga naar het <strong>Locaties</strong>-tabblad (📍).</div>
         <div class="h-step"><span class="h-step-num">2</span>Typ een naam in het invoerveld, bijv. "Kelder thuis", "Wijnkoelkast" of "Vakantiehuis".</div>
@@ -626,30 +670,41 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
       </div>
 
       <div class="h-section">
-        <div class="h-section-title">6. Drinkvenster</div>
-        <p>Stel per wijn in wanneer deze het best gedronken kan worden:</p>
+        <div class="h-section-title">7. Drinkvenster</div>
+        <p>Stel per wijn in wanneer deze het best gedronken kan worden. Vul bij het toevoegen of in het detailpaneel de velden <strong>"Meest waardevol van"</strong> en <strong>"Meest waardevol tot"</strong> (jaartallen) in. Bij een gescand etiket doet de AI hiervoor een voorstel. De app bepaalt aan de hand van het huidige jaar de status, die je terugziet als gekleurde badge op de wijnkaart:</p>
         <div class="h-drink"><span class="h-drink-dot" style="background:#2A6B47"></span><strong>Nu drinken</strong> — Wijn is nu op zijn best.</div>
         <div class="h-drink"><span class="h-drink-dot" style="background:#C9A84C"></span><strong>Binnenkort</strong> — Nog 1–2 jaar goed, daarna minder.</div>
         <div class="h-drink"><span class="h-drink-dot" style="background:#3A80B0"></span><strong>Bewaren</strong> — Nog niet op drinkniveau, laat rijpen.</div>
         <div class="h-drink"><span class="h-drink-dot" style="background:#9A8E88"></span><strong>Voorbij</strong> — Voorbij het optimale drinkvenster.</div>
+        <div class="h-tip">💡 Via het filter "Nu drinken", "Binnenkort" of "Bewaren" zie je meteen welke wijnen aan de beurt zijn. Het Voorraad-tabblad toont ook een overzicht per drinkvenster.</div>
       </div>
 
       <div class="h-section">
-        <div class="h-section-title">7. Back-up &amp; Herstel</div>
+        <div class="h-section-title">8. Back-up &amp; Herstel</div>
         <p>Op het <strong>Back-up</strong>-tabblad (💾) kun je een volledige back-up maken van je wijncollectie en deze later herstellen.</p>
         <div class="h-subsection">Back-up maken</div>
         <div class="h-step"><span class="h-step-num">1</span>Ga naar het <strong>Back-up</strong>-tabblad (💾).</div>
         <div class="h-step"><span class="h-step-num">2</span>Tik op <strong>"Back-up maken"</strong>.</div>
-        <div class="h-step"><span class="h-step-num">3</span>Er wordt een JSON-bestand gedownload met al je wijnen, locaties en voorraadkoppelingen.</div>
+        <div class="h-step"><span class="h-step-num">3</span>Er wordt een JSON-bestand gedownload met al je wijnen (inclusief het archief), locaties en voorraadkoppelingen.</div>
         <div class="h-tip">💡 Maak regelmatig een back-up, bijvoorbeeld na het toevoegen van meerdere wijnen.</div>
         <div class="h-subsection">Back-up terugzetten</div>
         <div class="h-step"><span class="h-step-num">1</span>Tik op <strong>"Back-up terugzetten"</strong> en selecteer een eerder gedownload back-upbestand.</div>
         <div class="h-step"><span class="h-step-num">2</span>Bevestig het herstel. <strong>Let op:</strong> alle huidige data wordt vervangen door de back-up.</div>
         <div class="h-step"><span class="h-step-num">3</span>Na het herstel wordt de app automatisch herladen.</div>
-        <div class="h-tip">⚠️ Het terugzetten overschrijft je volledige collectie. Maak eerst een back-up van je huidige data als je die wilt bewaren.</div>
+        <div class="h-tip">⚠️ Het terugzetten overschrijft je volledige collectie, inclusief het archief. Maak eerst een back-up van je huidige data als je die wilt bewaren.</div>
       </div>
 
-      <div class="handleiding-footer">Wijnbieb v2.09 — Veel plezier met je collectie! 🥂</div>
+      <div class="h-section">
+        <div class="h-section-title">9. Beheer (databeheer)</div>
+        <p>Het <strong>Beheer</strong>-tabblad (⚙️) toont al je wijnen in een tabel, met totalen bovenaan (wijnen, flessen, locaties en het aantal in het archief).</p>
+        <div class="h-item"><span class="h-item-icon">✏️</span><div><strong>Bewerken</strong> — pas naam, producent, type, jaar, regio, druivenras, beoordeling, notities, locatie en voorraad van een wijn aan.</div></div>
+        <div class="h-item"><span class="h-item-icon">±</span><div><strong>Voorraad</strong> — met + en − pas je de voorraad van een wijn direct aan.</div></div>
+        <div class="h-item"><span class="h-item-icon">🗑</span><div><strong>Naar archief</strong> — verplaatst een wijn naar het archief (met dezelfde waarschuwing als in de bibliotheek).</div></div>
+        <div class="h-item"><span class="h-item-icon">🗂</span><div><strong>Archiefrijen</strong> — onderaan de tabel staan de gearchiveerde wijnen vervaagd, met het label "Archief". Met ↩ zet je ze terug, met 🗑 verwijder je ze definitief.</div></div>
+        <div class="h-tip">⚠️ Staat er bovenaan het Beheer-tabblad een gele melding dat het archief nog niet actief is? Dan moet eenmalig het database-script <strong>supabase-archief-solo.sql</strong> worden uitgevoerd. Tot dan werkt de app zoals voorheen en verwijdert de prullenbak direct en definitief.</div>
+      </div>
+
+      <div class="handleiding-footer">Wijnbieb v2.10 — Veel plezier met je collectie! 🥂</div>
     </div>
   </div>
 
@@ -679,6 +734,7 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
         <div class="backup-info-item">🍷 Alle wijnen met foto's en beoordelingen</div>
         <div class="backup-info-item">📍 Alle locaties</div>
         <div class="backup-info-item">📦 Voorraad per locatie</div>
+        <div class="backup-info-item">🗂 Gearchiveerde wijnen (archief)</div>
         <div class="backup-info-item">📅 Datum en tijd van de back-up</div>
       </div>
       <div id="backupStatus"></div>
@@ -707,6 +763,7 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
     <div class="admin-wrap">
       <div class="admin-card">
         <div class="admin-card-head">🗄️ Databeheer</div>
+        <div class="archief-notice" id="adminArchiefNotice">Het archief is nog niet actief: de database mist de kolommen <b>gearchiveerd</b> en <b>gearchiveerd_op</b>. Voer het script <b>supabase-archief-solo.sql</b> uit in de Supabase SQL-editor. Tot die tijd werkt de app als voorheen.</div>
         <div class="admin-stats" id="adminStats"></div>
         <div class="admin-table-wrap" id="adminTableWrap" style="display:none">
           <table class="admin-table">
@@ -823,7 +880,7 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
       </svg>
     </button>
-    <button class="btn-trash" onclick="deletePanelWine()">🗑</button>
+    <button class="btn-trash" onclick="deletePanelWine()" title="Naar archief" aria-label="Naar archief">🗑</button>
   </div>
 </div>
 
@@ -854,7 +911,7 @@ main{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 16p
   </div>
 </div>
 <div id="toast"></div>
-<div id="version">v2.09</div>
+<div id="version">v2.10</div>
 
 <script>
 const SB_URL='https://qjlgbyzogovfxdkadvan.supabase.co';
@@ -862,6 +919,10 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const WORKER_URL='https://wijnbibliotheek.18170lafrance.workers.dev';
 
 let wines=[];
+let archief=[];           // gearchiveerde wijnen (niet zichtbaar in bibliotheek/statistieken)
+let archiefBeschikbaar=false; // true zodra de database de archief-kolommen heeft
+let scanArchiefId=null;   // id van gearchiveerde wijn die bij opslaan wordt teruggehaald
+let scanForceNew=false;   // gebruiker koos bewust voor een nieuwe wijn
 let locaties=[];        // [{id, naam}]
 let wijnLocaties={};    // {wijn_id: [{locatie_id, naam, voorraad}]}
 let filter='all';
@@ -1100,32 +1161,139 @@ async function sbGetAlleWijnLocaties(){
   if(!r.ok)return[];
   return r.json();
 }
-async function sbUpsertWijnLocatie(wijnId,locatieId,voorraad){
-  let rows=[];
-  try{
-    const existing=await fetch(SB_URL+'/rest/v1/wijn_locaties?wijn_id=eq.'+wijnId+'&locatie_id=eq.'+locatieId+'&select=id',{headers:hdrs()});
-    if(existing.ok) rows=await existing.json();
-  }catch(e){}
-  let r;
-  if(Array.isArray(rows)&&rows.length>0){
-    r=await fetch(SB_URL+'/rest/v1/wijn_locaties?id=eq.'+rows[0].id,{
-      method:'PATCH',
-      headers:{...hdrs(),'Prefer':'return=representation'},
-      body:JSON.stringify({voorraad})
-    });
-  }else{
-    r=await fetch(SB_URL+'/rest/v1/wijn_locaties',{
-      method:'POST',
-      headers:{...hdrs(),'Prefer':'return=representation'},
-      body:JSON.stringify({wijn_id:wijnId,locatie_id:locatieId,voorraad})
-    });
-  }
+async function sbUpsertWijnLocatie(wijnId,locatieId,voorraad,positie){
+  // Tabel wijn_locaties heeft primaire sleutel (wijn_id, locatie_id): upsert op die sleutel
+  const body={wijn_id:wijnId,locatie_id:locatieId,voorraad};
+  if(positie!==undefined) body.positie=positie;
+  const r=await fetch(SB_URL+'/rest/v1/wijn_locaties?on_conflict=wijn_id,locatie_id',{
+    method:'POST',
+    headers:{...hdrs(),'Prefer':'resolution=merge-duplicates,return=representation'},
+    body:JSON.stringify(body)
+  });
   if(!r.ok)throw new Error(await r.text());
   return r.json();
 }
 async function sbDeleteWijnLocatie(wijnId,locatieId){
   const r=await fetch(SB_URL+'/rest/v1/wijn_locaties?wijn_id=eq.'+wijnId+'&locatie_id=eq.'+locatieId,{method:'DELETE',headers:hdrs()});
   if(!r.ok)throw new Error(await r.text());
+}
+
+/* ── ARCHIEF ── */
+async function sbProbeArchief(){
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/wijnen?select=gearchiveerd,gearchiveerd_op&limit=1',{headers:hdrs()});
+    return r.ok;
+  }catch(e){return false;}
+}
+function sorteerWijnen(){
+  wines.sort((a,b)=>(b.toegevoegd_op||'').localeCompare(a.toegevoegd_op||''));
+}
+function archiefVoorraad(id){
+  const w=wines.find(x=>x.id===id);
+  const som=(wijnLocaties[id]||[]).reduce((s,x)=>s+(x.voorraad||0),0);
+  return Math.max(som,(w&&w.voorraad)||0);
+}
+function afterArchiveChange(){
+  updateSubtitle();
+  renderLib();
+  refreshSubviewIfOpen();
+  if(document.getElementById('view-stock').classList.contains('active')) renderStock();
+  if(document.getElementById('view-locaties').classList.contains('active')){renderLocatieBeheer();renderLocatiesOverzicht();}
+  if(document.getElementById('view-admin').classList.contains('active')) adminLoadData();
+}
+
+async function archiveWine(id){
+  if(!archiefBeschikbaar){toast('Archief nog niet actief - voer eerst het SQL-script uit');return false;}
+  const w=wines.find(x=>x.id===id);if(!w)return false;
+  const n=archiefVoorraad(id);
+  if(n>0){
+    if(!confirm('"'+w.naam+'" heeft nog '+n+' fles'+(n!==1?'sen':'')+' op voorraad.\n\nBij archiveren wordt de voorraad op 0 gezet.\nDe wijn blijft bewaard in het archief en kan altijd worden teruggezet.\n\nDoorgaan?'))return false;
+  }
+  const wls=wijnLocaties[id]||[];
+  const oud=wls.map(x=>({locatie_id:x.locatie_id,voorraad:x.voorraad}));
+  try{
+    // Stap 1: voorraad op alle locaties op 0
+    for(const wl of wls){ if(wl.voorraad>0) await sbUpsertWijnLocatie(id,wl.locatie_id,0); }
+    // Stap 2: wijn markeren als gearchiveerd
+    const nu=new Date().toISOString();
+    await sbPatch(id,{voorraad:0,gearchiveerd:true,gearchiveerd_op:nu});
+    wls.forEach(x=>{x.voorraad=0;});
+    w.voorraad=0;w.gearchiveerd=true;w.gearchiveerd_op=nu;
+    wines=wines.filter(x=>x.id!==id);
+    archief.unshift(w);
+    if(panelWineId===id) closePanel();
+    afterArchiveChange();
+    toast('"'+w.naam+'" naar het archief verplaatst');
+    return true;
+  }catch(e){
+    console.error('Archiveren mislukt:',e);
+    try{for(const o of oud){ if(o.voorraad>0) await sbUpsertWijnLocatie(id,o.locatie_id,o.voorraad); }}catch(e2){}
+    toast('Archiveren mislukt - controleer je verbinding');
+    return false;
+  }
+}
+
+async function restoreWine(id){
+  const w=archief.find(x=>x.id===id);if(!w)return false;
+  try{
+    await sbPatch(id,{gearchiveerd:false,gearchiveerd_op:null});
+    w.gearchiveerd=false;w.gearchiveerd_op=null;
+    archief=archief.filter(x=>x.id!==id);
+    wines.push(w);sorteerWijnen();
+    afterArchiveChange();
+    toast('"'+w.naam+'" teruggezet in de bibliotheek (voorraad 0)');
+    return true;
+  }catch(e){
+    console.error('Terugzetten mislukt:',e);
+    toast('Terugzetten mislukt - controleer je verbinding');
+    return false;
+  }
+}
+
+async function deleteWinePermanent(id){
+  const w=archief.find(x=>x.id===id);if(!w)return false;
+  if(!confirm('Wijn "'+w.naam+'" DEFINITIEF verwijderen?\n\nDeze wijn verdwijnt voorgoed en kan niet worden teruggezet.'))return false;
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/wijn_locaties?wijn_id=eq.'+id,{method:'DELETE',headers:hdrs()});
+    if(!r.ok)throw new Error(await r.text());
+    await sbDelete(id);
+    archief=archief.filter(x=>x.id!==id);
+    delete wijnLocaties[id];
+    afterArchiveChange();
+    toast('Wijn definitief verwijderd');
+    return true;
+  }catch(e){
+    console.error('Definitief verwijderen mislukt:',e);
+    toast('Verwijderen mislukt - controleer je verbinding');
+    return false;
+  }
+}
+
+// Wijn uit het archief halen omdat er (via scan of handmatig) weer flessen bij komen
+async function haalUitArchief(am,aantal,locatieId){
+  try{
+    const bestaand=wijnLocaties[am.id]||[];
+    const doelLoc=locatieId||(bestaand[0]?bestaand[0].locatie_id:null);
+    if(doelLoc&&aantal>0) await sbUpsertWijnLocatie(am.id,doelLoc,aantal);
+    await sbPatch(am.id,{voorraad:aantal,gearchiveerd:false,gearchiveerd_op:null});
+    am.voorraad=aantal;am.gearchiveerd=false;am.gearchiveerd_op=null;
+    archief=archief.filter(x=>x.id!==am.id);
+    wines.push(am);sorteerWijnen();
+    if(doelLoc&&aantal>0){
+      if(!wijnLocaties[am.id]) wijnLocaties[am.id]=[];
+      const e=wijnLocaties[am.id].find(x=>x.locatie_id===doelLoc);
+      if(e) e.voorraad=aantal;
+      else{const loc=locaties.find(l=>l.id===doelLoc);wijnLocaties[am.id].push({locatie_id:doelLoc,naam:loc?loc.naam:'',voorraad:aantal,positie:''});}
+    }
+    updateSubtitle();
+    toast('"'+am.naam+'" teruggehaald uit het archief ('+aantal+' fles'+(aantal!==1?'sen':'')+')');
+    resetScan();switchTab('library');renderLib();
+    return true;
+  }catch(e){
+    console.error('Terughalen uit archief mislukt:',e);
+    toast('Terughalen uit archief mislukt - controleer je verbinding');
+    return false;
+  }
 }
 
 /* ── ADMIN DATA BEHEER ── */
@@ -1152,28 +1320,43 @@ function adminRenderData(){
   const tableWrap=document.getElementById('adminTableWrap');
   const emptyEl=document.getElementById('adminEmpty');
   const tbody=document.getElementById('adminTableBody');
-  const total=adminWijnen.length;
-  const voorraadTotaal=adminWijnLocaties.reduce((s,wl)=>s+(wl.voorraad||0),0);
+  const notice=document.getElementById('adminArchiefNotice');
+  if(notice) notice.style.display=archiefBeschikbaar?'none':'block';
+  const actief=adminWijnen.filter(w=>w.gearchiveerd!==true);
+  const gearch=adminWijnen.filter(w=>w.gearchiveerd===true);
+  const actiefIds=new Set(actief.map(w=>w.id));
+  const voorraadTotaal=adminWijnLocaties.filter(wl=>actiefIds.has(wl.wijn_id)).reduce((s,wl)=>s+(wl.voorraad||0),0);
   const locCount=adminLocatiesList.length;
-  statsEl.innerHTML=`<div class="admin-stat"><b>${total}</b> wijnen</div><div class="admin-stat"><b>${voorraadTotaal}</b> flessen</div><div class="admin-stat"><b>${locCount}</b> locaties</div>`;
-  if(!total){tableWrap.style.display='none';emptyEl.style.display='block';return;}
+  statsEl.innerHTML=`<div class="admin-stat"><b>${actief.length}</b> wijnen</div><div class="admin-stat"><b>${voorraadTotaal}</b> flessen</div><div class="admin-stat"><b>${locCount}</b> locaties</div>`+(archiefBeschikbaar?`<div class="admin-stat"><b>${gearch.length}</b> in archief</div>`:'');
+  if(!adminWijnen.length){tableWrap.style.display='none';emptyEl.style.display='block';return;}
   emptyEl.style.display='none';tableWrap.style.display='block';
   const locMap={};adminLocatiesList.forEach(l=>locMap[l.id]=l.naam);
   const wlMap={};adminWijnLocaties.forEach(wl=>{if(!wlMap[wl.wijn_id])wlMap[wl.wijn_id]=[];wlMap[wl.wijn_id].push(wl);});
   const typeLabel={red:'Rood',white:'Wit',rose:'Rosé',sparkling:'Mousseux',dessert:'Dessert',port:'Port'};
-  tbody.innerHTML=adminWijnen.map(w=>{
+  tbody.innerHTML=[...actief,...gearch].map(w=>{
+    const isArch=w.gearchiveerd===true;
     const wls=wlMap[w.id]||[];
     const totV=wls.reduce((s,x)=>s+(x.voorraad||0),0);
     const locStr=wls.map(x=>(locMap[x.locatie_id]||'?')+' ('+x.voorraad+')').join(', ')||'—';
     const img=w.thumbnail?`<img class="at-thumb" src="${w.thumbnail}" onerror="this.outerHTML='<div class=\\'at-noimg\\'>🍷</div>'">`:'<div class="at-noimg">🍷</div>';
-    return `<tr>
+    const naamCel=`<strong>${esc(w.naam||'')}</strong>${isArch?' <span class="badge b-arch">🗂 Archief</span>':''}<br><span style="font-size:11px;color:var(--muted)">${esc(w.producent||'')}</span>`;
+    const voorraadCel=isArch?'—':`<div class="at-voorraad"><button onclick="adminAdjustVoorraad('${w.id}',-1)">−</button><span id="av-${w.id}">${totV}</span><button onclick="adminAdjustVoorraad('${w.id}',1)">+</button></div>`;
+    let acties;
+    if(isArch){
+      acties=`<button class="at-btn rest" title="Terugzetten in bibliotheek" onclick="restoreWine('${w.id}')">↩</button><button class="at-btn del" title="Definitief verwijderen" onclick="deleteWinePermanent('${w.id}')">🗑</button>`;
+    }else if(archiefBeschikbaar){
+      acties=`<button class="at-btn" title="Bewerken" onclick="adminOpenEdit('${w.id}')">✏️</button><button class="at-btn del" title="Naar archief" onclick="archiveWine('${w.id}')">🗑</button>`;
+    }else{
+      acties=`<button class="at-btn" title="Bewerken" onclick="adminOpenEdit('${w.id}')">✏️</button><button class="at-btn del" title="Definitief verwijderen" onclick="adminDeleteWijn('${w.id}','${esc(w.naam||'')}')">🗑</button>`;
+    }
+    return `<tr${isArch?' class="at-arch"':''}>
       <td>${img}</td>
-      <td><strong>${esc(w.naam||'')}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(w.producent||'')}</span></td>
+      <td>${naamCel}</td>
       <td>${typeLabel[w.type]||w.type||''}</td>
       <td>${w.jaar||'—'}</td>
-      <td><div class="at-voorraad"><button onclick="adminAdjustVoorraad('${w.id}',-1)">−</button><span id="av-${w.id}">${totV}</span><button onclick="adminAdjustVoorraad('${w.id}',1)">+</button></div></td>
-      <td style="font-size:11px">${esc(locStr)}</td>
-      <td><div class="at-actions"><button class="at-btn" onclick="adminOpenEdit('${w.id}')">✏️</button><button class="at-btn del" onclick="adminDeleteWijn('${w.id}','${esc(w.naam||'')}')">🗑</button></div></td>
+      <td>${voorraadCel}</td>
+      <td style="font-size:11px">${isArch?'—':esc(locStr)}</td>
+      <td><div class="at-actions">${acties}</div></td>
     </tr>`;
   }).join('');
 }
@@ -1183,7 +1366,7 @@ async function adminAdjustVoorraad(wijnId,delta){
   if(!wls.length){toast('Geen locatie gekoppeld aan deze wijn');return;}
   const wl=wls[0];
   const nv=Math.max(0,(wl.voorraad||0)+delta);
-  const r=await fetch(SB_URL+'/rest/v1/wijn_locaties?id=eq.'+wl.id,{method:'PATCH',headers:{...hdrs(),'Prefer':'return=representation'},body:JSON.stringify({voorraad:nv})});
+  const r=await fetch(SB_URL+'/rest/v1/wijn_locaties?wijn_id=eq.'+wl.wijn_id+'&locatie_id=eq.'+wl.locatie_id,{method:'PATCH',headers:{...hdrs(),'Prefer':'return=representation'},body:JSON.stringify({voorraad:nv})});
   if(!r.ok){toast('Voorraad bijwerken mislukt');return;}
   wl.voorraad=nv;
   adminRenderData();
@@ -1244,7 +1427,7 @@ async function adminSaveEdit(){
   if(locId){
     const wls=adminWijnLocaties.filter(x=>x.wijn_id===id);
     if(wls.length){
-      await fetch(SB_URL+'/rest/v1/wijn_locaties?id=eq.'+wls[0].id,{method:'PATCH',headers:{...hdrs(),'Prefer':'return=representation'},body:JSON.stringify({voorraad,locatie_id:locId})});
+      await fetch(SB_URL+'/rest/v1/wijn_locaties?wijn_id=eq.'+wls[0].wijn_id+'&locatie_id=eq.'+wls[0].locatie_id,{method:'PATCH',headers:{...hdrs(),'Prefer':'return=representation'},body:JSON.stringify({voorraad,locatie_id:locId})});
       wls[0].voorraad=voorraad;
       wls[0].locatie_id=locId;
     }
@@ -1257,7 +1440,13 @@ async function adminSaveEdit(){
 /* ── INIT ── */
 async function init(){
   try{
-    [wines,locaties]=await Promise.all([sbGet(),sbGetLocaties()]);
+    const [alleWijnen,locs,archiefOk]=await Promise.all([sbGet(),sbGetLocaties(),sbProbeArchief()]);
+    archiefBeschikbaar=archiefOk;
+    wines=archiefBeschikbaar?alleWijnen.filter(w=>w.gearchiveerd!==true):alleWijnen;
+    archief=archiefBeschikbaar?alleWijnen.filter(w=>w.gearchiveerd===true).sort((a,b)=>(b.gearchiveerd_op||'').localeCompare(a.gearchiveerd_op||'')):[];
+    locaties=locs;
+    const chipA=document.getElementById('chipArchief');
+    if(chipA) chipA.style.display=archiefBeschikbaar?'':'none';
     // Laad alle wijn-locatie relaties
     const alleWL=await sbGetAlleWijnLocaties();
     wijnLocaties={};
@@ -1321,7 +1510,7 @@ function populateLocatieSelects(){
   }
 }
 function updateSubtitle(){
-  document.getElementById('hSub').textContent=wines.length+' wijn'+(wines.length!==1?'en':'')+' in je kelder';
+  document.getElementById('hSub').textContent=wines.length+' wijn'+(wines.length!==1?'en':'')+' in je kelder'+(archief.length?' · '+archief.length+' in archief':'');
 }
 
 /* ── LOCATIEBEHEER ── */
@@ -1643,9 +1832,11 @@ function setFilter(f,el){
 }
 
 function renderLib(){
-  let list=[...wines];
+  const isArch=filter==='archief';
+  let list=isArch?[...archief]:[...wines];
   // Type filter
-  if(filter==='instock') list=list.filter(w=>(w.voorraad||0)>0);
+  if(isArch){/* archief: alle gearchiveerde wijnen */}
+  else if(filter==='instock') list=list.filter(w=>(w.voorraad||0)>0);
   else if(filter==='uitgeput') list=list.filter(w=>(w.voorraad||0)===0);
   else if(filter.startsWith('drink:')){
     const dk=filter.split(':')[1];
@@ -1680,7 +1871,7 @@ function renderLib(){
       return false;
     });
   }
-  if(document.getElementById('searchInStock').checked) list=list.filter(w=>(w.voorraad||0)>0);
+  if(!isArch&&filter!=='uitgeput'&&document.getElementById('searchInStock').checked) list=list.filter(w=>(w.voorraad||0)>0);
   // Price filter
   const pMin=parseFloat(document.getElementById('priceMin').value);
   const pMax=parseFloat(document.getElementById('priceMax').value);
@@ -1693,12 +1884,16 @@ function renderLib(){
   else if(sort==='price_desc') list.sort((a,b)=>(parseFloat(b.prijs)||0)-(parseFloat(a.prijs)||0));
   else if(sort==='rating') list.sort((a,b)=>(b.beoordeling||0)-(a.beoordeling||0));
 
-  document.getElementById('libSectionTitle').textContent='Mijn Wijnen'+(list.length?' ('+list.length+')':'');
+  document.getElementById('libSectionTitle').textContent=(isArch?'Archief':'Mijn Wijnen')+(list.length?' ('+list.length+')':'');
   const cb=document.querySelector('.ctrl-bar');
   if(cb) document.documentElement.style.setProperty('--ctrl-bar-h',cb.offsetHeight+'px');
   const el=document.getElementById('wineList');
   if(!list.length){
-    el.innerHTML=`<div class="empty"><div class="empty-icon">${wines.length===0?'🍾':'🔍'}</div><div class="empty-title">${wines.length===0?'Nog geen wijnen':'Geen resultaten'}</div><div class="empty-sub">${wines.length===0?'Scan een etiket om te beginnen':'Pas de filters aan'}</div></div>`;
+    if(isArch&&archief.length===0){
+      el.innerHTML=`<div class="empty"><div class="empty-icon">🗂</div><div class="empty-title">Archief is leeg</div><div class="empty-sub">Wijnen die je verwijdert verschijnen hier en kunnen worden teruggezet</div></div>`;
+      return;
+    }
+    el.innerHTML=`<div class="empty"><div class="empty-icon">${wines.length===0&&!isArch?'🍾':'🔍'}</div><div class="empty-title">${wines.length===0&&!isArch?'Nog geen wijnen':'Geen resultaten'}</div><div class="empty-sub">${wines.length===0&&!isArch?'Scan een etiket om te beginnen':'Pas de filters aan'}</div></div>`;
     return;
   }
   el.innerHTML=list.map(w=>wcHTML(w)).join('');
@@ -1715,7 +1910,8 @@ function wcHTML(w){
     :`<div class="wc-photo-placeholder">${t.emoji}</div>`;
   // Notities: toon eerste 2 onderdelen op de kaart
   const notesHtml=notesCardPreview(w.notities);
-  return `<div class="wc" id="wc-${w.id}" onclick="openPanel('${w.id}')">
+  const isArchW=w.gearchiveerd===true;
+  return `<div class="wc${isArchW?' gearch':''}" id="wc-${w.id}"${isArchW?'':` onclick="openPanel('${w.id}')"`}>
     <div class="wc-top">
       ${photoEl}
       <div class="wc-info">
@@ -1726,8 +1922,8 @@ function wcHTML(w){
           ${w.jaar?`<span class="badge b-year">${w.jaar}</span>`:''}
           ${w.prijs?`<span class="badge b-price">€${parseFloat(w.prijs).toFixed(2)}</span>`:''}
           ${w.formaat&&w.formaat!=='standard'?`<span class="badge b-format">${FORMATS[w.formaat]?.short||w.formaat}</span>`:''}
-          <span class="badge ${sc}">${sl}</span>
-          ${drinkBadgeHTML(w)}
+          ${isArchW?'<span class="badge b-arch">🗂 Archief</span>':`<span class="badge ${sc}">${sl}</span>`}
+          ${isArchW?'':drinkBadgeHTML(w)}
           ${locatieBadgesHTML(w.id)}
           ${w.herkomst?`<span class="badge b-herkomst">🏪 ${esc(w.herkomst)}</span>`:""}
         </div>
@@ -1737,8 +1933,12 @@ function wcHTML(w){
     <div class="wc-bottom">
       <div class="wc-stars-small">${starsHtml}</div>
       <div class="wc-actions" onclick="event.stopPropagation()">
+        ${isArchW
+          ?`<button class="btn-act rest" onclick="restoreWine('${w.id}')">↩ Terugzetten</button>
+        <button class="btn-act perm" onclick="deleteWinePermanent('${w.id}')">🗑 Definitief</button>`
+          :`${archiefBeschikbaar?`<button class="btn-act arch" title="Naar archief" aria-label="Naar archief" onclick="archiveWine('${w.id}')">🗑</button>`:''}
         <button class="btn-act add" onclick="adjStock('${w.id}',1)">+ Fles</button>
-        <button class="btn-act drk" onclick="adjStock('${w.id}',-1)"${s===0?' disabled':''}>− Drinken</button>
+        <button class="btn-act drk" onclick="adjStock('${w.id}',-1)"${s===0?' disabled':''}>− Drinken</button>`}
       </div>
     </div>
   </div>`;
@@ -1824,38 +2024,53 @@ function refreshSubviewIfOpen(){
 }
 
 /* ── DUPLICAAT DETECTIE ── */
-function checkDuplicate(scanned){
-  if(!scanned.naam||!wines.length)return null;
-
-  const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const scannedNaam=norm(scanned.naam);
-  const scannedProd=norm(scanned.producent);
+function matchIn(lijst,scanned){
+  if(!lijst.length)return null;
+  const nrm=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const scannedNaam=nrm(scanned.naam);
+  const scannedProd=nrm(scanned.producent);
   const scannedJaar=scanned.jaar;
-
-  // Zoek op naam-overeenkomst (fuzzy: naam bevat gescande naam of andersom)
-  const matches=wines.filter(w=>{
-    const wNaam=norm(w.naam);
-    const wProd=norm(w.producent);
-    // Naam match
+  const matches=lijst.filter(w=>{
+    const wNaam=nrm(w.naam);
+    const wProd=nrm(w.producent);
     const naamMatch=wNaam.includes(scannedNaam)||scannedNaam.includes(wNaam)||(scannedNaam.length>4&&levenshtein(wNaam,scannedNaam)<3);
     if(!naamMatch)return false;
-    // Producent match (als beschikbaar)
     if(scannedProd&&wProd&&!wProd.includes(scannedProd)&&!scannedProd.includes(wProd))return false;
     return true;
   });
-
   if(!matches.length)return null;
-
-  // Exacte match (zelfde jaar of geen jaar)
   const exact=matches.find(w=>!scannedJaar||!w.jaar||w.jaar===scannedJaar);
-  if(exact){
-    const stock=exact.voorraad||0;
-    return{type:'exact',wine:exact,msg:`Al in je kelder! "${exact.naam}"${exact.jaar?' ('+exact.jaar+')':''} — ${stock} fles${stock!==1?'sen':''} op voorraad`};
-  }
+  return{exact:exact||null,variant:exact?null:matches[0]};
+}
 
-  // Zelfde wijn, ander jaar
-  const other=matches[0];
-  return{type:'variant',wine:other,msg:`Lijkt op "${other.naam}"${other.jaar?' ('+other.jaar+')':''} in je bibliotheek — ander jaar?`};
+function checkDuplicate(scanned){
+  if(!scanned.naam)return null;
+  const act=matchIn(wines,scanned);
+  const arc=archiefBeschikbaar?matchIn(archief,scanned):null;
+  const fmt=w=>'"'+w.naam+'"'+(w.jaar?' ('+w.jaar+')':'');
+  // 1. exact in bibliotheek
+  if(act&&act.exact){
+    const stock=act.exact.voorraad||0;
+    return{type:'exact',wine:act.exact,msg:`Al in je kelder! ${fmt(act.exact)} — ${stock} fles${stock!==1?'sen':''} op voorraad`};
+  }
+  // 2. exact in archief: wordt bij opslaan automatisch teruggehaald
+  if(arc&&arc.exact){
+    return{type:'exact',archief:true,wine:arc.exact,msg:`Deze wijn staat in je archief: ${fmt(arc.exact)}. Bij opslaan wordt hij automatisch teruggehaald uit het archief en wordt de voorraad bijgevuld.`};
+  }
+  // 3. zelfde wijn, ander jaar
+  if(act&&act.variant){
+    return{type:'variant',wine:act.variant,msg:`Lijkt op ${fmt(act.variant)} in je bibliotheek — ander jaar?`};
+  }
+  if(arc&&arc.variant){
+    return{type:'variant',archief:true,wine:arc.variant,msg:`Lijkt op gearchiveerde wijn ${fmt(arc.variant)} — ander jaar?`};
+  }
+  return null;
+}
+
+function findArchiefExact(payload){
+  if(!archiefBeschikbaar||!payload||!payload.naam)return null;
+  const m=matchIn(archief,payload);
+  return m&&m.exact?m.exact:null;
 }
 
 function levenshtein(a,b){
@@ -1869,20 +2084,22 @@ function levenshtein(a,b){
 function showDuplicateWarning(dup){
   const existing=document.getElementById('dupWarning');
   if(existing)existing.remove();
+  scanArchiefId=(dup.archief&&dup.type==='exact')?dup.wine.id:null;
+  scanForceNew=false;
   const div=document.createElement('div');
   div.id='dupWarning';
   div.style.cssText=`background:${dup.type==='exact'?'var(--warning-bg)':'#EEF4FF'};border:1px solid ${dup.type==='exact'?'var(--warning)':'#6B8FD4'};border-radius:var(--r);padding:12px 14px;margin-bottom:12px;`;
   div.innerHTML=`
     <div style="font-size:13px;font-weight:600;color:${dup.type==='exact'?'var(--warning)':'#3A5FA0'};margin-bottom:6px;">
-      ${dup.type==='exact'?'⚠️ Wijn al aanwezig':'ℹ️ Vergelijkbare wijn gevonden'}
+      ${dup.archief&&dup.type==='exact'?'🗂 Wijn staat in je archief':dup.type==='exact'?'⚠️ Wijn al aanwezig':'ℹ️ Vergelijkbare wijn gevonden'}
     </div>
     <div style="font-size:13px;color:var(--ink);margin-bottom:10px;">${dup.msg}</div>
     <div style="display:flex;gap:8px;">
-      <button onclick="openPanelFromDup('${dup.wine.id}')" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;cursor:pointer;">
-        Bekijk in bibliotheek
+      <button onclick="${dup.archief?'openArchiefFromDup()':`openPanelFromDup('${dup.wine.id}')`}" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;cursor:pointer;">
+        ${dup.archief?'Bekijk archief':'Bekijk in bibliotheek'}
       </button>
       <button onclick="dismissDup()" style="flex:1;padding:8px;border-radius:8px;border:none;background:var(--claret);color:#fff;font-size:13px;cursor:pointer;">
-        Toch toevoegen
+        ${dup.archief&&dup.type==='exact'?'Toch als nieuwe wijn':'Toch toevoegen'}
       </button>
     </div>`;
   const form=document.getElementById('scanForm');
@@ -1892,7 +2109,16 @@ function showDuplicateWarning(dup){
 function dismissDup(){
   const el=document.getElementById('dupWarning');
   if(el)el.remove();
+  if(scanArchiefId){scanForceNew=true;scanArchiefId=null;}
   toast('Etiket herkend ✓');
+}
+
+function openArchiefFromDup(){
+  const el=document.getElementById('dupWarning');
+  if(el)el.remove();
+  switchTab('library');
+  const chip=document.getElementById('chipArchief');
+  if(chip) setFilter('archief',chip);
 }
 
 function openPanelFromDup(id){
@@ -2060,6 +2286,7 @@ async function shareWine(){
 
 async function deletePanelWine(){
   if(!panelWineId)return;
+  if(archiefBeschikbaar){await archiveWine(panelWineId);return;}
   if(!confirm('Wijn verwijderen?'))return;
   const id=panelWineId;
   closePanel();
@@ -2399,6 +2626,7 @@ function resetScan(){
   document.getElementById('scanAnalyzeBtn').style.display='none';
   document.getElementById('manualBtn').style.display='block';
   const dup=document.getElementById('dupWarning');if(dup)dup.remove();
+  scanArchiefId=null;scanForceNew=false;
   ['fTypeNotice','fTypeLoading'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.style.display='none';
   });
@@ -2440,6 +2668,17 @@ async function saveWine(){
     drink_tot:parseInt(document.getElementById('fDrinkTot').value)||null,
     foto:foto,
   };
+  // Archief-check: staat deze wijn al in het archief? Dan automatisch terughalen
+  if(archiefBeschikbaar&&!scanForceNew){
+    const am=scanArchiefId?archief.find(x=>x.id===scanArchiefId):findArchiefExact(payload);
+    if(am){
+      const auto=!!scanArchiefId||confirm('"'+am.naam+'" staat in je archief.\n\nOK = terughalen uit het archief en voorraad bijvullen\nAnnuleren = toevoegen als nieuwe wijn');
+      if(auto){
+        await haalUitArchief(am,payload.voorraad,document.getElementById('fLocatie').value||null);
+        return;
+      }
+    }
+  }
   try{
     const[saved]=await sbPost(payload);
     wines.unshift(saved);
@@ -2463,10 +2702,10 @@ function createBackup(){
   status.textContent='Back-up voorbereiden...';
   try{
     const backup={
-      versie:'2.04',
+      versie:'2.10',
       app:'wijnbieb-solo',
       datum:new Date().toISOString(),
-      wijnen:wines,
+      wijnen:wines.concat(archief),
       locaties:locaties,
       wijnLocaties:wijnLocaties
     };
@@ -2478,7 +2717,7 @@ function createBackup(){
     a.href=url;a.download='wijnbieb-backup-'+ts+'.json';
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    status.textContent='Back-up gedownload ('+wines.length+' wijnen, '+locaties.length+' locaties)';
+    status.textContent='Back-up gedownload ('+(wines.length+archief.length)+' wijnen waarvan '+archief.length+' in archief, '+locaties.length+' locaties)';
     setTimeout(()=>status.textContent='',5000);
   }catch(e){
     console.error(e);
@@ -2507,8 +2746,8 @@ async function restoreBackup(ev){
     }
     status.textContent='Huidige data verwijderen...';
     const allWL=await sbGetAlleWijnLocaties();
-    await Promise.all(allWL.map(wl=>fetch(SB_URL+'/rest/v1/wijn_locaties?id=eq.'+wl.id,{method:'DELETE',headers:hdrs()}).catch(()=>{})));
-    await Promise.all(wines.map(w=>sbDelete(w.id).catch(()=>{})));
+    await Promise.all(allWL.map(wl=>fetch(SB_URL+'/rest/v1/wijn_locaties?wijn_id=eq.'+wl.wijn_id+'&locatie_id=eq.'+wl.locatie_id,{method:'DELETE',headers:hdrs()}).catch(()=>{})));
+    await Promise.all(wines.concat(archief).map(w=>sbDelete(w.id).catch(()=>{})));
     await Promise.all(locaties.map(l=>sbDeleteLocatie(l.id).catch(()=>{})));
 
     status.textContent='Locaties herstellen...';
@@ -2527,6 +2766,8 @@ async function restoreBackup(ev){
       const oldId=wijn.id;
       const payload={...wijn};
       delete payload.id;delete payload.toegevoegd_op;
+      if(!archiefBeschikbaar){delete payload.gearchiveerd;delete payload.gearchiveerd_op;}
+      payload.kaart_locatie_id=payload.kaart_locatie_id?(locMap[payload.kaart_locatie_id]||null):null;
       try{
         const saved=await sbPost(payload);
         const newId=Array.isArray(saved)?saved[0].id:saved.id;
@@ -2542,7 +2783,7 @@ async function restoreBackup(ev){
       for(const wl of wlObj[oldWijnId]){
         const newLocId=locMap[wl.locatie_id];
         if(!newLocId) continue;
-        try{await sbUpsertWijnLocatie(newWijnId,newLocId,wl.voorraad||0);}catch(e){console.error('WL restore fail:',e);}
+        try{await sbUpsertWijnLocatie(newWijnId,newLocId,wl.voorraad||0,wl.positie||'');}catch(e){console.error('WL restore fail:',e);}
       }
     }
 
